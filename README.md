@@ -3,12 +3,10 @@
 **Godot 4 · GDScript · 0.1.0 preview**  
 [Русская версия](#русская-версия)
 
-> This repository currently contains documentation only. The instructions below apply to the standalone 0.1.0 archive.
-
 GridCraft pairs a 6 × 4 backpack with a 3 × 3 crafting grid. Both grids are configurable. Items can span multiple cells, and recipes match ingredient quantities in any arrangement. If the result won't fit, the ingredients stay on the bench. Tested with Godot 4.8 in headless mode. No external dependencies. The Russian sample UI lives outside the addon.
 
 ## Try it
-Unpack the archive, import `project.godot` and press F5. Click a stack and then a free cell. Hold Shift on the second click to transfer one unit. Click the same item to cancel. A vertical line marks the second cell of a tall item. Move branch, flint and feather to the right grid, then press Создать to make three arrows. Herb and cloth produce a bandage. Очистить returns the materials. Сначала resets the demo.
+Clone this repository or extract its ZIP, import `project.godot` and press F5. Click a stack and then a free cell. Hold Shift on the second click to transfer one unit. Click the same item to cancel. A vertical line marks the second cell of a tall item. Move branch, flint and feather to the right grid, then press Создать to make three arrows. Herb and cloth produce a bandage. Очистить returns the materials. Сначала resets the demo.
 
 ## Integrate
 Copy addons/gridcraft to your project. Enable GridCraft in Project Settings → Plugins to add GridCraftBoard from the node picker, or use this script on a Node without enabling the plugin.
@@ -44,12 +42,10 @@ Run `godot --headless -s tests/run.gd` from the project root. Exit 0 means succe
 
 GridCraft объединяет рюкзак 6 × 4 и верстак 3 × 3. Размеры обеих сеток можно менять. Предметы занимают одну или несколько клеток. Если результат не помещается в рюкзак, ингредиенты остаются на верстаке.
 
-> Пока в репозитории только документация. Для запуска понадобится отдельный архив GridCraft 0.1.0.
-
 Модуль для Godot 4 на GDScript. Проверен в Godot 4.8 без графического окна. Демосцена отделена от логики инвентаря.
 
 ### Первый запуск
-Распакуйте архив, импортируйте project.godot в Godot и нажмите F5.
+Клонируйте репозиторий или распакуйте ZIP, импортируйте `project.godot` в Godot и нажмите F5.
 
 1. Нажмите на ветку в рюкзаке и на верхнюю левую клетку верстака. Ветка занимает две клетки по вертикали.
 2. Перенесите рядом кремень и перо. Порядок свободный.
