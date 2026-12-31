@@ -5,6 +5,10 @@
 
 GridCraft pairs a 6 × 4 backpack with a 3 × 3 crafting grid. Both grids are configurable. Items can span multiple cells, and recipes match ingredient quantities in any arrangement. If the result won't fit, the ingredients stay on the bench. Tested with Godot 4.8 in headless mode. No external dependencies. The Russian sample UI lives outside the addon.
 
+![Workshop layout with the arrow recipe ready](docs/workshop.svg)
+
+[Build the addon and demo archives](docs/release.md)
+
 ## Try it
 Clone this repository or extract its ZIP, import `project.godot` and press F5. For a quick start, click either recipe at the bottom, then Создать. The recipe buttons require an empty bench. Press Esc to cancel a selection. Green and red highlights show the placement footprint.
 
@@ -35,7 +39,7 @@ func _ready():
         print(board.craft())
 ```
 
-Set positive bag_size and bench_size before inserting items. Leave dimensions unchanged while in use. configure accepts an empty board, a catalog and an ordered recipe list. Use nonempty string IDs and positive integer limits, sizes and counts. items() returns an independent snapshot keyed by stack ID. Each entry has id, count, bench and pos. Refresh keys after changed, as returned stacks can merge.
+Set positive bag_size and bench_size before inserting items. Leave dimensions unchanged while in use. configure accepts an empty board, a catalog and an ordered recipe list. Use nonempty string IDs and positive integer limits, sizes and counts. items() returns an independent snapshot keyed by stack ID. Each entry has id, count, bench, pos and rotated. Refresh keys after changed, as returned stacks can merge.
 
 move(key, bench, pos, amount = -1) targets an unoccupied rectangle at a zero-based top-left coordinate. True selects the workbench. Omit amount for the whole stack. preview() returns the first exact match by aggregate counts in any layout, or {}. craft() consumes the bench and inserts output into the bag. clear_bench() returns all ingredients. add, move, craft and clear_bench return false without changing inventory on failure. Insertion fills stacks then scans rows, without rearranging existing items. Some layouts require manual repacking.
 
@@ -57,9 +61,13 @@ GridCraft объединяет рюкзак 6 × 4 и верстак 3 × 3. Р�
 Модуль для Godot 4 на GDScript. Проверен в Godot 4.8 без графического окна. Демосцена отделена от логики инвентаря.
 
 ### Первый запуск
-Клонируйте репозиторий или распакуйте ZIP, импортируйте `project.godot` в Godot и нажмите F5.
 
-Для быстрого старта нажмите на рецепт внизу, затем «Создать». Для подбора ингредиентов нужен пустой верстак. Клавиша Esc отменяет выбор. Зелёная подсветка показывает доступные клетки, красная предупреждает, что предмет не поместится.
+**GridCraft-Demo** распакуйте в отдельную папку. В менеджере проектов Godot выберите «Импорт», откройте `project.godot` и нажмите F5. Для быстрой проверки нажмите «3 стрелы», затем «Создать». В рюкзаке появятся три стрелы.
+
+**GridCraft-Addon** распакуйте в корень существующего проекта рядом с `project.godot`. Включите GridCraft в настройках плагинов. Этот архив содержит только модуль без демосцены.
+
+
+Для подбора ингредиентов нужен пустой верстак. Клавиша Esc отменяет выбор. Зелёная подсветка показывает доступные клетки, красная предупреждает, что предмет не поместится.
 
 Для ручной сборки выполните следующие шаги.
 
@@ -70,7 +78,7 @@ GridCraft объединяет рюкзак 6 × 4 и верстак 3 × 3. Р�
 
 Повторный щелчок по выбранному предмету отменяет выбор. Shift при размещении переносит одну штуку. «Очистить» возвращает материалы, «Сначала» сбрасывает демосцену.
 
-#Можно перетаскивать предмет за любую его клетку. Удерживайте Shift при отпускании для переноса одной штуки. Для поворота выберите предмет и нажмите R или «Повернуть». Верхняя левая клетка останется на месте. Для примера перенесите ветку на пустой верстак и поверните её там.
+Можно перетаскивать предмет за любую его клетку. Удерживайте Shift при отпускании для переноса одной штуки. Для поворота выберите предмет и нажмите R или «Повернуть». Верхняя левая клетка останется на месте. Для примера перенесите ветку на пустой верстак и поверните её там.
 
 «Сохранить» и «Загрузить» используют один слот `user://gridcraft-demo.json`. Сохранение ручное. «Сначала» сбрасывает сцену и оставляет файл на диске.
 
@@ -81,14 +89,14 @@ GridCraft объединяет рюкзак 6 × 4 и верстак 3 × 3. Р�
 
 - Задайте положительные размеры bag_size и bench_size до добавления предметов. Не меняйте их при заполненной сетке.
 - Вызовите configure на пустом узле. Каталог связывает строковый код предмета с размером size и пределом стопки limit. Рецепт содержит словарь ингредиентов needs, код результата out и количество count. Пример есть в demo/workshop.gd.
-- add добавляет предметы в рюкзак. По сигналу changed обновляйте интерфейс из копии items(). Ключ обозначает стопку, её поля id, count, bench и pos описывают содержимое и положение. После объединения ключи могут измениться.
+- add добавляет предметы в рюкзак. По сигналу changed обновляйте интерфейс из копии items(). Ключ обозначает стопку, её поля id, count, bench, pos и rotated описывают содержимое и положение. После объединения ключи могут измениться.
 - move(key, bench, pos, amount) размещает стопку в свободных клетках. Для верстака передайте true. Координаты левого верхнего угла начинаются с нуля. Без amount переносится вся стопка.
 - stage_recipe(index) подбирает точные количества для пустого верстака. Нумерация рецептов начинается с нуля. Сначала размещаются крупные предметы. Если места или материалов не хватает, состояние не меняется.
 - preview() возвращает первый рецепт с точным совпадением количества каждого ингредиента или пустой словарь. craft() создаёт результат в рюкзаке. clear_bench() возвращает все материалы.
 
 При ошибке операция возвращает false и сохраняет исходное состояние. Сначала заполняются неполные стопки, затем свободные клетки по строкам. Иногда нужно вручную переложить предметы.
 
-#Метод `can_move` проверяет размещение, `rotate(key)` поворачивает стопку, `footprint(item)` возвращает её размеры. Вызовите `configure` до загрузки. Методы `save_game(path)` и `load_game(path)` возвращают признак успеха. JSON хранит обе сетки, количество и ориентацию предметов. После загрузки обновите ключи стопок. При ошибке чтения инвентарь сохраняет прежнее состояние.
+Метод `can_move` проверяет размещение, `rotate(key)` поворачивает стопку, `footprint(item)` возвращает её размеры. Вызовите `configure` до загрузки. Методы `save_game(path)` и `load_game(path)` возвращают признак успеха. JSON хранит обе сетки, количество и ориентацию предметов. После загрузки обновите ключи стопок. При ошибке чтения инвентарь сохраняет прежнее состояние.
 
 Метод `merge_count(source, target, amount = -1)` показывает, сколько единиц поместится в целевую стопку. Метод `merge` принимает те же ключи стопок и выполняет перенос. По умолчанию он заполняет стопку до лимита. Если указать точное количество, оно должно поместиться целиком.
 

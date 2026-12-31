@@ -65,7 +65,7 @@ func _ready():
 	for id in ["branch","flint","feather","herb","cloth"]:
 		board.add(id, 2 if id in ["herb","cloth"] else 1)
 	label_at("GRIDCRAFT     /     0.4.0",44,26,14,GOLD)
-	label_at("Походная мастерская",42,51,32,PALE)
+	label_at("Походная мастерская",42,47,28,PALE)
 	label_at("РЮКЗАК    6 × 4",44,119,15,MINT)
 	counter = label_at("",425,119,15,GOLD)
 	label_at("ВЕРСТАК    3 × 3",622,119,15,MINT)
@@ -185,6 +185,10 @@ func refresh(message):
 	counter.text = "%d / %d яч." % [used,board.bag_size.x * board.bag_size.y]
 	var recipe = board.preview()
 	make_button.disabled = recipe.is_empty()
+	make_button.add_theme_stylebox_override("normal",box(Color("f4c578")))
+	make_button.add_theme_stylebox_override("hover",box(Color("ffdc98")))
+	make_button.add_theme_color_override("font_color",Color("101c23"))
+	make_button.add_theme_color_override("font_hover_color",Color("101c23"))
 	result.text = "Нет рецепта" if recipe.is_empty() else "%s  × %s" % [NAMES[recipe.out],recipe.count]
 
 const SAVE_PATH = "user://gridcraft-demo.json"
