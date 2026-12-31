@@ -93,5 +93,78 @@ func run():
 				if child.get_rect().intersects(other.get_rect()):
 					check(false,"overlap " + child.text + "/" + other.text)
 			controls.append(child)
+	var inv = Demo.Board.new()
+	root.add_child(inv)
+	inv.configure(Demo.CATALOG,Demo.RECIPES)
+	inv.add("arrow",4)
+	inv.add("herb")
+	check(not inv.rotate(1),"rotation blocked by herb")
+	check(inv.move(1,true,Vector2i(2,0)) and not inv.rotate(1),"right edge rotation")
+	check(inv.move(1,true,Vector2i.ZERO) and inv.rotate(1),"bench rotation")
+	check(inv.move(1,false,Vector2i(2,2),1),"split horizontal")
+	check(inv.footprint(inv.items()[3]) == Vector2i(2,1),"split direction")
+	var path := "user://test-%s.json" % Time.get_ticks_usec()
+	check(not inv.load_game(path),"missing file")
+	check(inv.save_game(path) and inv.save_game(path),"save twice")
+	snapshot = inv.items()
+	inv.clear_bench()
+	check(inv.load_game(path) and snapshot.values() == inv.items().values(),"load both grids")
+	snapshot = inv.items()
+	var row := ["herb",1,false,0,0,false]
+	for stacks in [[row,row],[["herb",0,false,0,0,false]],[["herb",1.3,false,0,0,false]],[["herb",6,false,0,0,false]],[["unknown",1,true,0,0,false]],[["branch",1,true,2,2,false]],[null]]:
+		var file := FileAccess.open(path,FileAccess.WRITE)
+		file.store_string(JSON.stringify({"version":1,"stacks":stacks}))
+		file.close()
+		check(not inv.load_game(path) and snapshot == inv.items(),"invalid file")
+	var broken := FileAccess.open(path,FileAccess.WRITE)
+	broken.store_string("{")
+	broken.close()
+	check(not inv.load_game(path) and snapshot == inv.items(),"truncated file")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	demo.queue_free()
+	fresh.queue_free()
+	await process_frame
+	var ui = Demo.new()
+	root.add_child(ui)
+	await process_frame
+	await process_frame
+	var start := Vector2(82,269)
+	var end := Vector2(660,269)
+	mouse(start,false,false)
+	mouse(start,true,true)
+	mouse(start+Vector2(25,0),true,false)
+	await process_frame
+	check(root.gui_is_dragging(),"drag entered")
+	mouse(end,true,false)
+	await process_frame
+	mouse(end,false,true)
+	await process_frame
+	check(ui.at_cell(true,Vector2i.ZERO) == 1 and ui.at_cell(true,Vector2i.DOWN) == 1,"drop by lower cell")
+	ui.click_cell(true,Vector2i.ZERO)
+	ui.turn_item()
+	check(ui.at_cell(true,Vector2i.RIGHT) == 1,"horizontal selection")
+	snapshot = ui.board.items()
+	mouse(Vector2(660,189),false,false)
+	mouse(Vector2(660,189),true,true)
+	mouse(Vector2(690,189),true,false)
+	await process_frame
+	mouse(Vector2(162,189),true,false)
+	mouse(Vector2(162,189),false,true)
+	await process_frame
+	check(snapshot == ui.board.items() and ui.selected == 0,"blocked drag cancelled")
 	print("%s checks / %s failures" % [checks,failures])
 	quit(1 if failures else 0)
+
+func mouse(pos: Vector2, held: bool, click: bool):
+	var event: InputEventMouse
+	if click:
+		event = InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = held
+	else:
+		event = InputEventMouseMotion.new()
+		event.relative = pos - root.get_mouse_position()
+	event.position = pos
+	event.global_position = pos
+	event.button_mask = MOUSE_BUTTON_MASK_LEFT if held else 0
+	root.push_input(event,true)

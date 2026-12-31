@@ -34,17 +34,31 @@ func configure(catalog: Dictionary, recipes: Array) -> bool:
 func items() -> Dictionary:
 	return _items.duplicate(true)
 
+func footprint(item: Dictionary) -> Vector2i:
+	var dims: Vector2i = _catalog[item.id]["size"]
+	return Vector2i(dims.y, dims.x) if item.get("rotated", false) else dims
+
+func rotate(key: int) -> bool:
+	if not _items.has(key):
+		return false
+	var state := items()
+	var item = state[key]
+	item.rotated = not item.get("rotated", false)
+	if not _fits(state, item, key):
+		return false
+	return _commit(state, _next)
+
 func _fits(state: Dictionary, item: Dictionary, skip := 0) -> bool:
-	var area := Rect2i(item.pos, _catalog[item.id]["size"])
+	var area := Rect2i(item.pos, footprint(item))
 	if not Rect2i(Vector2i.ZERO, bench_size if item.bench else bag_size).encloses(area):
 		return false
 	for key in state:
 		var other = state[key]
-		if key != skip and other.bench == item.bench and area.intersects(Rect2i(other.pos, _catalog[other.id]["size"])):
+		if key != skip and other.bench == item.bench and area.intersects(Rect2i(other.pos, footprint(other))):
 			return false
 	return true
 
-func _insert(state: Dictionary, id: String, count: int, key: int) -> int:
+func _insert(state: Dictionary, id: String, count: int, key: int, rotated := false) -> int:
 	var limit: int = _catalog[id].limit
 	for item in state.values():
 		if not item.bench and item.id == id:
@@ -55,7 +69,7 @@ func _insert(state: Dictionary, id: String, count: int, key: int) -> int:
 				return key
 	for y in bag_size.y:
 		for x in bag_size.x:
-			var item := {"id":id, "count":mini(count, limit), "bench":false, "pos":Vector2i(x,y)}
+			var item := {"id":id, "rotated":rotated, "count":mini(count, limit), "bench":false, "pos":Vector2i(x,y)}
 			if _fits(state, item):
 				state[key] = item
 				key += 1
@@ -79,18 +93,14 @@ func add(id: String, count := 1) -> bool:
 	return _commit(state, _insert(state, id, count, _next))
 
 func move(key: int, bench: bool, pos: Vector2i, amount := -1) -> bool:
-	if not _items.has(key):
+	if not can_move(key,bench,pos,amount):
 		return false
 	var state := items()
 	var src = state[key]
 	if amount == -1:
 		amount = src.count
-	if amount < 1 or amount > src.count:
-		return false
-	var dst := {"id":src.id, "count":amount, "bench":bench, "pos":pos}
+	var dst := {"id":src.id, "rotated":src.get("rotated",false), "count":amount, "bench":bench, "pos":pos}
 	var whole: bool = amount == src.count
-	if not _fits(state, dst, key if whole else 0):
-		return false
 	if whole:
 		state[key] = dst
 		return _commit(state, _next)
@@ -125,7 +135,7 @@ func clear_bench() -> bool:
 		var item = state[k]
 		if item.bench:
 			state.erase(k)
-			key = _insert(state, item.id, item.count, key)
+			key = _insert(state, item.id, item.count, key, item.rotated)
 			if key < 0:
 				return false
 	return _commit(state, key)
@@ -162,7 +172,7 @@ func stage_recipe(index: int) -> bool:
 		for y in bench_size.y:
 			for x in bench_size.x:
 				var count := mini(remaining, _catalog[id].limit)
-				var stack := {"id":id, "count":count, "bench":true, "pos":Vector2i(x,y)}
+				var stack := {"id":id, "rotated":false, "count":count, "bench":true, "pos":Vector2i(x,y)}
 				if _fits(state, stack):
 					state[next] = stack
 					next += 1
@@ -174,3 +184,65 @@ func stage_recipe(index: int) -> bool:
 		if remaining > 0:
 			return false
 	return _commit(state, next)
+
+## Store only data. Stack keys are local handles, refreshed on load.
+func save_game(path: String) -> bool:
+	var rows := []
+	for item in _items.values():
+		rows.append([item.id, item.count, item.bench, item.pos.x, item.pos.y, item.rotated])
+	var data := JSON.stringify({"version":1, "stacks":rows})
+	var tmp := path + ".tmp"
+	var file := FileAccess.open(tmp, FileAccess.WRITE)
+	if file == null:
+		return false
+	file.store_string(data)
+	file.flush()
+	var ok := file.get_error() == OK
+	file.close()
+	if not ok:
+		return false
+	return DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp), ProjectSettings.globalize_path(path)) == OK
+
+func _integer(value, high: int) -> bool:
+	return (value is float or value is int) and value >= 0 and value <= high and value == floor(value)
+
+func load_game(path: String) -> bool:
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null or _catalog.is_empty():
+		return false
+	var parser := JSON.new()
+	if parser.parse(file.get_as_text()) != OK:
+		return false
+	var data = parser.data
+	if not data is Dictionary or not _integer(data.get("version"),1) or data.version != 1 or not data.get("stacks") is Array:
+		return false
+	var state := {}
+	var key := _next
+	for row in data.stacks:
+		if not row is Array or row.size() != 6 or not row[0] is String or not _catalog.has(row[0]):
+			return false
+		if not row[2] is bool or not row[5] is bool:
+			return false
+		var grid := bench_size if row[2] else bag_size
+		if not _integer(row[1], _catalog[row[0]].limit) or row[1] < 1:
+			return false
+		if not _integer(row[3],grid.x - 1) or not _integer(row[4],grid.y - 1):
+			return false
+		var item := {"id":row[0], "count":int(row[1]), "bench":row[2], "pos":Vector2i(int(row[3]),int(row[4])), "rotated":row[5]}
+		if not _fits(state,item):
+			return false
+		state[key] = item
+		key += 1
+	return _commit(state,key)
+
+func can_move(key: int, bench: bool, pos: Vector2i, amount := -1) -> bool:
+	if not _items.has(key):
+		return false
+	var item: Dictionary = _items[key].duplicate()
+	if amount == -1:
+		amount = item.count
+	if amount < 1 or amount > item.count:
+		return false
+	item.pos = pos
+	item.bench = bench
+	return _fits(_items,item,key if amount == item.count else 0)

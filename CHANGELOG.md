@@ -1,5 +1,12 @@
 # GridCraft changelog
 
+## 0.3.0 preview
+
+- Drag stacks from any occupied cell, including the second cell of a long item. Shift splits one unit on drop.
+- Rotate around the top-left cell with R or the toolbar. Preview and placement share the same collision checks.
+- Save and restore both grids using a versioned JSON file. Invalid placements, counts and unknown items abort the entire load.
+- Tested in Godot 4.8 headless with simulated mouse input. Visual review remains pending.
+
 ## 0.2.0 preview
 
 - Stage ingredients on an empty bench with `stage_recipe(index)`. The player confirms crafting separately.

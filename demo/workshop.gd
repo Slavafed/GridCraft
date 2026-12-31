@@ -64,7 +64,7 @@ func _ready():
 	board.configure(CATALOG,RECIPES)
 	for id in ["branch","flint","feather","herb","cloth"]:
 		board.add(id, 2 if id in ["herb","cloth"] else 1)
-	label_at("GRIDCRAFT     /     0.2.0",44,26,14,GOLD)
+	label_at("GRIDCRAFT     /     0.3.0",44,26,14,GOLD)
 	label_at("Походная мастерская",42,51,32,PALE)
 	label_at("РЮКЗАК    6 × 4",44,119,15,MINT)
 	counter = label_at("",425,119,15,GOLD)
@@ -75,17 +75,21 @@ func _ready():
 			for x in dims.x:
 				var pos := Vector2i(x,y)
 				var b = button_at("",(622 if bench else 44)+80*x,151+80*y,76,76,click_cell.bind(bench,pos))
+				b.set_drag_forwarding(start_drag.bind(bench,pos,b), can_drop.bind(bench,pos), drop.bind(bench,pos))
 				b.mouse_entered.connect(highlight.bind(bench,pos))
 				b.mouse_exited.connect(reset_colors)
 				cells.append([b,bench,pos])
 	result = label_at("",622,403,17,GOLD)
 	make_button = button_at("Создать",622,438,112,38,finish.bind(true))
 	button_at("Очистить",746,438,112,38,finish.bind(false))
+	button_at("Повернуть",422,47,114,36,turn_item)
+	button_at("Сохранить",544,47,116,36,persist.bind(true))
+	button_at("Загрузить",668,47,116,36,persist.bind(false))
 	button_at("Сначала",792,47,112,36,func(): get_tree().reload_current_scene())
 	status = label_at("",44,485,17,GOLD)
 	button_at("3 стрелы     /     Ветка + кремень + перо",44,532,418,45,stage.bind(0))
 	button_at("1 бинт     /     Трава + ткань",476,532,428,45,stage.bind(1))
-	label_at("Клик по предмету и клетке — перенос     •     Shift — одна штука     •     Esc — отмена выбора",44,593,15,MINT)
+	label_at("Перетащите предмет или выберите его и свободную клетку   •   Shift — 1 шт.   •   R — поворот   •   Esc — отмена",44,593,15,MINT)
 	refresh("Выберите рецепт внизу или перенесите материалы вручную.")
 
 func stage(index):
@@ -96,7 +100,9 @@ func stage(index):
 	refresh("Нажмите «Создать»." if board.stage_recipe(index) else "Недостаточно материалов или места.")
 
 func _unhandled_key_input(event):
-	if event.is_action_pressed("ui_cancel"):
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_R:
+		turn_item()
+	elif event.is_action_pressed("ui_cancel"):
 		selected = 0
 		refresh("Выбор отменён.")
 
@@ -106,26 +112,21 @@ func reset_colors():
 
 func highlight(bench, pos):
 	reset_colors()
-	if not selected or at_cell(bench,pos):
+	if not selected:
 		return
 	var item = board.items()[selected]
-	var area := Rect2i(pos, CATALOG[item.id]["size"])
-	var valid := Rect2i(Vector2i.ZERO, board.bench_size if bench else board.bag_size).encloses(area)
-	var targets := []
+	var area := Rect2i(pos, board.footprint(item))
+	var valid = board.can_move(selected,bench,pos,1 if Input.is_key_pressed(KEY_SHIFT) else -1)
 	for cell in cells:
 		if cell[1] == bench and area.has_point(cell[2]):
-			targets.append(cell[0])
-			var key = at_cell(bench,cell[2])
-			if key and (key != selected or (item.count > 1 and Input.is_key_pressed(KEY_SHIFT))):
-				valid = false
-	for target in targets:
-		target.self_modulate = Color(0.7,1.8,1.25) if valid else Color(2.2,0.6,0.6)
+			cell[0].self_modulate = Color(0.7,1.8,1.25) if valid else Color(2.2,0.6,0.6)
+	return valid
 
 func at_cell(bench,pos):
 	var state = board.items()
 	for key in state:
 		var item = state[key]
-		if item.bench == bench and Rect2i(item.pos,CATALOG[item.id]["size"]).has_point(pos):
+		if item.bench == bench and Rect2i(item.pos,board.footprint(item)).has_point(pos):
 			return key
 	return 0
 
@@ -161,12 +162,57 @@ func refresh(message):
 			var item = state[key]
 			if not item.bench:
 				used += 1
-			var dims = CATALOG[item.id]["size"]
+			var dims = board.footprint(item)
 			b.tooltip_text = "%s  ·  %d × %d  ·  %d шт." % [NAMES[item.id],dims.x,dims.y,item.count]
 			color = Color("90612e") if selected == key else Color("28564f")
-			b.text = NAMES[item.id] + ("\n× %s" % item.count if item.count > 1 else "") if item.pos == cell[2] else "│"
+			b.text = NAMES[item.id] + ("\n× %s" % item.count if item.count > 1 else "") if item.pos == cell[2] else ("─" if item.rotated else "│")
 		b.add_theme_stylebox_override("normal",box(color))
 	counter.text = "%d / %d яч." % [used,board.bag_size.x * board.bag_size.y]
 	var recipe = board.preview()
 	make_button.disabled = recipe.is_empty()
 	result.text = "Нет рецепта" if recipe.is_empty() else "%s  × %s" % [NAMES[recipe.out],recipe.count]
+
+const SAVE_PATH = "user://gridcraft-demo.json"
+
+func persist(write):
+	selected = 0
+	if write:
+		refresh("Игра сохранена." if board.save_game(SAVE_PATH) else "Ошибка записи.")
+	else:
+		refresh("Инвентарь восстановлен." if board.load_game(SAVE_PATH) else "Сохранение отсутствует или повреждено.")
+
+func turn_item():
+	if not selected:
+		refresh("Сначала выберите предмет.")
+		return
+	refresh("Предмет повёрнут." if board.rotate(selected) else "Для поворота нет места.")
+
+func start_drag(_point, bench, pos, button):
+	var key = at_cell(bench,pos)
+	if not key:
+		return null
+	selected = key
+	var item = board.items()[key]
+	var ghost := Label.new()
+	ghost.text = NAMES[item.id]
+	ghost.modulate = GOLD
+	button.set_drag_preview(ghost)
+	refresh("Отпустите на свободной клетке. Shift переносит одну штуку.")
+	return {"owner":self,"key":key,"offset":pos-item.pos}
+
+func can_drop(_point, data, bench, pos):
+	if not data is Dictionary or data.get("owner") != self or not selected or data.get("key") != selected:
+		return false
+	var origin = pos - data.offset
+	return highlight(bench,origin)
+
+func drop(point, data, bench, pos):
+	if can_drop(point,data,bench,pos):
+		var ok = board.move(selected,bench,pos-data.offset,1 if Input.is_key_pressed(KEY_SHIFT) else -1)
+		selected = 0
+		refresh("Предмет перемещён." if ok else "Нет места.")
+
+func _notification(what):
+	if what == NOTIFICATION_DRAG_END and selected:
+		selected = 0
+		refresh("Перенос отменён.")
