@@ -246,3 +246,27 @@ func can_move(key: int, bench: bool, pos: Vector2i, amount := -1) -> bool:
 	item.pos = pos
 	item.bench = bench
 	return _fits(_items,item,key if amount == item.count else 0)
+
+## With amount = -1, fill available capacity. Explicit amounts are all-or-nothing.
+func merge_count(source: int, target: int, amount := -1) -> int:
+	if source == target or not _items.has(source) or not _items.has(target):
+		return 0
+	var src = _items[source]
+	var dst = _items[target]
+	if src.id != dst.id:
+		return 0
+	var capacity := mini(src.count, _catalog[src.id].limit - dst.count)
+	if amount == -1:
+		return capacity
+	return amount if amount > 0 and amount <= capacity else 0
+
+func merge(source: int, target: int, amount := -1) -> bool:
+	var transfer := merge_count(source, target, amount)
+	if transfer == 0:
+		return false
+	var state := items()
+	state[target].count += transfer
+	state[source].count -= transfer
+	if state[source].count == 0:
+		state.erase(source)
+	return _commit(state, _next)

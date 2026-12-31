@@ -64,7 +64,7 @@ func _ready():
 	board.configure(CATALOG,RECIPES)
 	for id in ["branch","flint","feather","herb","cloth"]:
 		board.add(id, 2 if id in ["herb","cloth"] else 1)
-	label_at("GRIDCRAFT     /     0.3.0",44,26,14,GOLD)
+	label_at("GRIDCRAFT     /     0.4.0",44,26,14,GOLD)
 	label_at("Походная мастерская",42,51,32,PALE)
 	label_at("РЮКЗАК    6 × 4",44,119,15,MINT)
 	counter = label_at("",425,119,15,GOLD)
@@ -110,13 +110,17 @@ func reset_colors():
 	for cell in cells:
 		cell[0].self_modulate = Color.WHITE
 
-func highlight(bench, pos):
+func highlight(bench, pos, offset := Vector2i.ZERO):
 	reset_colors()
 	if not selected:
-		return
-	var item = board.items()[selected]
+		return false
+	var target = at_cell(bench,pos)
+	var merging = target and target != selected
+	var item = board.items()[target if merging else selected]
+	pos = item.pos if merging else pos - offset
 	var area := Rect2i(pos, board.footprint(item))
-	var valid = board.can_move(selected,bench,pos,1 if Input.is_key_pressed(KEY_SHIFT) else -1)
+	var amount := 1 if Input.is_key_pressed(KEY_SHIFT) else -1
+	var valid = board.merge_count(selected,target,amount) > 0 if merging else board.can_move(selected,bench,pos,amount)
 	for cell in cells:
 		if cell[1] == bench and area.has_point(cell[2]):
 			cell[0].self_modulate = Color(0.7,1.8,1.25) if valid else Color(2.2,0.6,0.6)
@@ -130,11 +134,22 @@ func at_cell(bench,pos):
 			return key
 	return 0
 
+func combine(target):
+	var amount := 1 if Input.is_key_pressed(KEY_SHIFT) else -1
+	if not board.merge(selected,target,amount):
+		refresh("Стопка уже заполнена.")
+		return
+	var left = board.items().get(selected)
+	selected = 0
+	refresh("В исходной стопке осталось %d шт." % left.count if left else "Стопки объединены.")
+
 func click_cell(bench,pos):
 	var key = at_cell(bench,pos)
-	if key != 0:
+	if key and selected and key != selected and board.items()[key].id == board.items()[selected].id:
+		combine(key)
+	elif key != 0:
 		selected = 0 if key == selected else key
-		refresh("Выберите свободную клетку." if selected else "Выбор отменён.")
+		refresh("Выберите свободную клетку или стопку того же предмета." if selected else "Выбор отменён.")
 	elif selected:
 		if board.move(selected,bench,pos,1 if Input.is_key_pressed(KEY_SHIFT) else -1):
 			selected = 0
@@ -203,11 +218,14 @@ func start_drag(_point, bench, pos, button):
 func can_drop(_point, data, bench, pos):
 	if not data is Dictionary or data.get("owner") != self or not selected or data.get("key") != selected:
 		return false
-	var origin = pos - data.offset
-	return highlight(bench,origin)
+	return highlight(bench,pos,data.offset)
 
 func drop(point, data, bench, pos):
 	if can_drop(point,data,bench,pos):
+		var target = at_cell(bench,pos)
+		if target and target != selected:
+			combine(target)
+			return
 		var ok = board.move(selected,bench,pos-data.offset,1 if Input.is_key_pressed(KEY_SHIFT) else -1)
 		selected = 0
 		refresh("Предмет перемещён." if ok else "Нет места.")

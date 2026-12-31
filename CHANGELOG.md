@@ -1,5 +1,11 @@
 # GridCraft changelog
 
+## 0.4.0 preview
+
+- Merge matching stacks by clicking or dragging between the bag and workbench. Hold Shift for one unit.
+- Preview available capacity with `merge_count`. Preserve overflow in the original stack and remove empty stacks.
+- Test full destinations, mismatches, exact amounts, partial transfers and simulated mouse drops.
+
 ## 0.3.0 preview
 
 - Drag stacks from any occupied cell, including the second cell of a long item. Shift splits one unit on drop.

@@ -1,6 +1,6 @@
 # GridCraft
 
-**Godot 4 · GDScript · 0.3.0 preview**
+**Godot 4 · GDScript · 0.4.0 preview**
 [Русская версия](#русская-версия)
 
 GridCraft pairs a 6 × 4 backpack with a 3 × 3 crafting grid. Both grids are configurable. Items can span multiple cells, and recipes match ingredient quantities in any arrangement. If the result won't fit, the ingredients stay on the bench. Tested with Godot 4.8 in headless mode. No external dependencies. The Russian sample UI lives outside the addon.
@@ -11,6 +11,8 @@ Clone this repository or extract its ZIP, import `project.godot` and press F5. F
 For manual crafting, click a stack and then a free cell. Hold Shift on the second click to transfer one unit. Click the same item to cancel. A vertical line marks the second cell of a tall item. Move branch, flint and feather to the right grid, then press Создать to make three arrows. Hold Shift to move one herb and one cloth for a bandage. Очистить returns the materials. Сначала resets the demo.
 
 Drag from any occupied cell and release over the destination. Hold Shift on release to move one unit. Select a stack and press R or Повернуть to rotate around its top-left cell. Try moving the branch to the empty bench before rotating it. Сохранить and Загрузить manually write and restore one slot at `user://gridcraft-demo.json`. Reset leaves the save intact.
+
+To merge stacks, drag one onto another of the same kind or click the source and then the destination. Excess units stay in the source. Hold Shift to transfer one. Try splitting cloth onto the bench and dragging it back onto the remaining cloth.
 
 ## Integrate
 Copy addons/gridcraft to your project. Enable GridCraft in Project Settings → Plugins to add GridCraftBoard from the node picker, or use this script on a Node without enabling the plugin.
@@ -41,6 +43,8 @@ move(key, bench, pos, amount = -1) targets an unoccupied rectangle at a zero-bas
 
 Use `can_move(key, bench, pos, amount)` for placement previews, `rotate(key)` for a 90° turn and `footprint(item)` for occupied dimensions. Configure the catalog before calling `load_game(path)`. Both `save_game(path)` and `load_game(path)` return a boolean. JSON stores both grids, counts and orientations. Reload refreshes stack keys. Invalid data leaves the current inventory unchanged.
 
+`merge_count(source, target, amount = -1)` previews how many units can move. `merge(source, target, amount = -1)` fills up to capacity by default. An explicit positive amount must fit completely. Both methods expect stack keys. The target keeps its orientation and position.
+
 ## Verify
 Run `godot --headless -s tests/run.gd` from the project root. Exit 0 means success. For reports include Godot version, grid sizes, input sequence and expected result.
 
@@ -70,6 +74,8 @@ GridCraft объединяет рюкзак 6 × 4 и верстак 3 × 3. Р�
 
 «Сохранить» и «Загрузить» используют один слот `user://gridcraft-demo.json`. Сохранение ручное. «Сначала» сбрасывает сцену и оставляет файл на диске.
 
+Чтобы объединить стопки, перетащите одну на другую или нажмите сначала на исходную, затем на целевую. Излишек останется на месте. Для проверки перенесите одну ткань на верстак с Shift и перетащите её обратно на оставшуюся ткань.
+
 ## Подключение
 Скопируйте addons/gridcraft в свой проект. В настройках проекта включите GridCraft на вкладке плагинов и добавьте узел GridCraftBoard. Можно также загрузить скрипт через preload, как в [примере выше](#integrate). Интерфейс из demo подключается отдельно.
 
@@ -83,6 +89,8 @@ GridCraft объединяет рюкзак 6 × 4 и верстак 3 × 3. Р�
 При ошибке операция возвращает false и сохраняет исходное состояние. Сначала заполняются неполные стопки, затем свободные клетки по строкам. Иногда нужно вручную переложить предметы.
 
 #Метод `can_move` проверяет размещение, `rotate(key)` поворачивает стопку, `footprint(item)` возвращает её размеры. Вызовите `configure` до загрузки. Методы `save_game(path)` и `load_game(path)` возвращают признак успеха. JSON хранит обе сетки, количество и ориентацию предметов. После загрузки обновите ключи стопок. При ошибке чтения инвентарь сохраняет прежнее состояние.
+
+Метод `merge_count(source, target, amount = -1)` показывает, сколько единиц поместится в целевую стопку. Метод `merge` принимает те же ключи стопок и выполняет перенос. По умолчанию он заполняет стопку до лимита. Если указать точное количество, оно должно поместиться целиком.
 
 ## Проверка
 Из корня проекта выполните `godot --headless -s tests/run.gd`. Код выхода 0 означает успех. Для сообщения об ошибке укажите версию Godot, размеры сеток, последовательность действий и ожидаемый результат.
