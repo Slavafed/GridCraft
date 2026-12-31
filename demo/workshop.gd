@@ -18,6 +18,7 @@ const MINT = Color("8ed8c5")
 var board = Board.new()
 var selected := 0
 var cells := []
+var counter: Label
 var status: Label
 var result: Label
 var make_button: Button
@@ -34,7 +35,9 @@ func label_at(s, x, y, size, color):
 func box(tint):
 	var style := StyleBoxFlat.new()
 	style.bg_color = tint
-	style.set_corner_radius_all(6)
+	style.set_corner_radius_all(8)
+	style.set_border_width_all(1)
+	style.border_color = tint.lightened(0.13)
 	return style
 
 func button_at(s,x,y,w,h,action):
@@ -42,7 +45,10 @@ func button_at(s,x,y,w,h,action):
 	b.text = s
 	b.position = Vector2(x,y)
 	b.size = Vector2(w,h)
-	b.add_theme_font_size_override("font_size",13)
+	b.add_theme_font_size_override("font_size",14)
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	b.add_theme_stylebox_override("disabled",box(Color("1d2b35")))
+	b.add_theme_stylebox_override("pressed",box(Color("99652d")))
 	b.add_theme_stylebox_override("normal",box(Color("28564f")))
 	b.add_theme_stylebox_override("hover",box(Color("427368")))
 	b.pressed.connect(action)
@@ -57,10 +63,11 @@ func _ready():
 	add_child(board)
 	board.configure(CATALOG,RECIPES)
 	for id in ["branch","flint","feather","herb","cloth"]:
-		board.add(id)
-	label_at("GRIDCRAFT     /     01",44,26,14,GOLD)
+		board.add(id, 2 if id in ["herb","cloth"] else 1)
+	label_at("GRIDCRAFT     /     0.2.0",44,26,14,GOLD)
 	label_at("Походная мастерская",42,51,32,PALE)
 	label_at("РЮКЗАК    6 × 4",44,119,15,MINT)
+	counter = label_at("",425,119,15,GOLD)
 	label_at("ВЕРСТАК    3 × 3",622,119,15,MINT)
 	for bench in [false,true]:
 		var dims = board.bench_size if bench else board.bag_size
@@ -68,15 +75,51 @@ func _ready():
 			for x in dims.x:
 				var pos := Vector2i(x,y)
 				var b = button_at("",(622 if bench else 44)+80*x,151+80*y,76,76,click_cell.bind(bench,pos))
+				b.mouse_entered.connect(highlight.bind(bench,pos))
+				b.mouse_exited.connect(reset_colors)
 				cells.append([b,bench,pos])
 	result = label_at("",622,403,17,GOLD)
 	make_button = button_at("Создать",622,438,112,38,finish.bind(true))
 	button_at("Очистить",746,438,112,38,finish.bind(false))
 	button_at("Сначала",792,47,112,36,func(): get_tree().reload_current_scene())
 	status = label_at("",44,485,17,GOLD)
-	label_at("Ветка + кремень + перо   →   3 стрелы                 Трава + ткань   →   1 бинт",44,536,17,PALE)
-	label_at("Выберите предмет, затем свободную клетку. Повторный клик отменяет выбор. Shift переносит одну штуку.",44,588,14,MINT)
-	refresh("Перенесите ингредиенты на верстак.")
+	button_at("3 стрелы     /     Ветка + кремень + перо",44,532,418,45,stage.bind(0))
+	button_at("1 бинт     /     Трава + ткань",476,532,428,45,stage.bind(1))
+	label_at("Клик по предмету и клетке — перенос     •     Shift — одна штука     •     Esc — отмена выбора",44,593,15,MINT)
+	refresh("Выберите рецепт внизу или перенесите материалы вручную.")
+
+func stage(index):
+	selected = 0
+	if board.items().values().any(func(item): return item.bench):
+		refresh("Освободите верстак кнопкой «Очистить».")
+		return
+	refresh("Нажмите «Создать»." if board.stage_recipe(index) else "Недостаточно материалов или места.")
+
+func _unhandled_key_input(event):
+	if event.is_action_pressed("ui_cancel"):
+		selected = 0
+		refresh("Выбор отменён.")
+
+func reset_colors():
+	for cell in cells:
+		cell[0].self_modulate = Color.WHITE
+
+func highlight(bench, pos):
+	reset_colors()
+	if not selected or at_cell(bench,pos):
+		return
+	var item = board.items()[selected]
+	var area := Rect2i(pos, CATALOG[item.id]["size"])
+	var valid := Rect2i(Vector2i.ZERO, board.bench_size if bench else board.bag_size).encloses(area)
+	var targets := []
+	for cell in cells:
+		if cell[1] == bench and area.has_point(cell[2]):
+			targets.append(cell[0])
+			var key = at_cell(bench,cell[2])
+			if key and (key != selected or (item.count > 1 and Input.is_key_pressed(KEY_SHIFT))):
+				valid = false
+	for target in targets:
+		target.self_modulate = Color(0.7,1.8,1.25) if valid else Color(2.2,0.6,0.6)
 
 func at_cell(bench,pos):
 	var state = board.items()
@@ -94,7 +137,7 @@ func click_cell(bench,pos):
 	elif selected:
 		if board.move(selected,bench,pos,1 if Input.is_key_pressed(KEY_SHIFT) else -1):
 			selected = 0
-			refresh("")
+			refresh("Нажмите «Создать»." if not board.preview().is_empty() else "Для рецепта важны точные количества. Shift переносит одну штуку.")
 		else:
 			refresh("Предмет не помещается. Выберите другую клетку.")
 
@@ -104,18 +147,26 @@ func finish(make):
 	refresh(("Готово! Результат в рюкзаке." if make else "Материалы возвращены.") if ok else "Освободите место в рюкзаке.")
 
 func refresh(message):
+	reset_colors()
 	status.text = message
+	var used := 0
 	var state = board.items()
 	for cell in cells:
 		var b = cell[0]
 		var key = at_cell(cell[1],cell[2])
 		var color := Color("1e303b")
 		b.text = ""
+		b.tooltip_text = ""
 		if key:
 			var item = state[key]
+			if not item.bench:
+				used += 1
+			var dims = CATALOG[item.id]["size"]
+			b.tooltip_text = "%s  ·  %d × %d  ·  %d шт." % [NAMES[item.id],dims.x,dims.y,item.count]
 			color = Color("90612e") if selected == key else Color("28564f")
 			b.text = NAMES[item.id] + ("\n× %s" % item.count if item.count > 1 else "") if item.pos == cell[2] else "│"
 		b.add_theme_stylebox_override("normal",box(color))
+	counter.text = "%d / %d яч." % [used,board.bag_size.x * board.bag_size.y]
 	var recipe = board.preview()
 	make_button.disabled = recipe.is_empty()
 	result.text = "Нет рецепта" if recipe.is_empty() else "%s  × %s" % [NAMES[recipe.out],recipe.count]

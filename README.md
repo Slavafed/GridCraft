@@ -1,12 +1,14 @@
 # GridCraft
 
-**Godot 4 · GDScript · 0.1.0 preview**  
+**Godot 4 · GDScript · 0.2.0 preview**
 [Русская версия](#русская-версия)
 
 GridCraft pairs a 6 × 4 backpack with a 3 × 3 crafting grid. Both grids are configurable. Items can span multiple cells, and recipes match ingredient quantities in any arrangement. If the result won't fit, the ingredients stay on the bench. Tested with Godot 4.8 in headless mode. No external dependencies. The Russian sample UI lives outside the addon.
 
 ## Try it
-Clone this repository or extract its ZIP, import `project.godot` and press F5. Click a stack and then a free cell. Hold Shift on the second click to transfer one unit. Click the same item to cancel. A vertical line marks the second cell of a tall item. Move branch, flint and feather to the right grid, then press Создать to make three arrows. Herb and cloth produce a bandage. Очистить returns the materials. Сначала resets the demo.
+Clone this repository or extract its ZIP, import `project.godot` and press F5. For a quick start, click either recipe at the bottom, then Создать. The recipe buttons require an empty bench. Press Esc to cancel a selection. Green and red highlights show the placement footprint.
+
+For manual crafting, click a stack and then a free cell. Hold Shift on the second click to transfer one unit. Click the same item to cancel. A vertical line marks the second cell of a tall item. Move branch, flint and feather to the right grid, then press Создать to make three arrows. Hold Shift to move one herb and one cloth for a bandage. Очистить returns the materials. Сначала resets the demo.
 
 ## Integrate
 Copy addons/gridcraft to your project. Enable GridCraft in Project Settings → Plugins to add GridCraftBoard from the node picker, or use this script on a Node without enabling the plugin.
@@ -33,6 +35,8 @@ Set positive bag_size and bench_size before inserting items. Leave dimensions un
 
 move(key, bench, pos, amount = -1) targets an unoccupied rectangle at a zero-based top-left coordinate. True selects the workbench. Omit amount for the whole stack. preview() returns the first exact match by aggregate counts in any layout, or {}. craft() consumes the bench and inserts output into the bag. clear_bench() returns all ingredients. add, move, craft and clear_bench return false without changing inventory on failure. Insertion fills stacks then scans rows, without rearranging existing items. Some layouts require manual repacking. No rotation or persistence in this preview.
 
+`stage_recipe(index)` transfers the exact quantities for one zero-based recipe index from the bag to an empty bench. Larger rectangles go first. If ingredients or space are missing, the board stays unchanged. Call `craft()` separately to confirm.
+
 ## Verify
 Run `godot --headless -s tests/run.gd` from the project root. Exit 0 means success. For reports include Godot version, grid sizes, input sequence and expected result.
 
@@ -47,10 +51,14 @@ GridCraft объединяет рюкзак 6 × 4 и верстак 3 × 3. Р�
 ### Первый запуск
 Клонируйте репозиторий или распакуйте ZIP, импортируйте `project.godot` в Godot и нажмите F5.
 
+Для быстрого старта нажмите на рецепт внизу, затем «Создать». Для подбора ингредиентов нужен пустой верстак. Клавиша Esc отменяет выбор. Зелёная подсветка показывает доступные клетки, красная предупреждает, что предмет не поместится.
+
+Для ручной сборки выполните следующие шаги.
+
 1. Нажмите на ветку в рюкзаке и на верхнюю левую клетку верстака. Ветка занимает две клетки по вертикали.
 2. Перенесите рядом кремень и перо. Порядок свободный.
 3. Нажмите «Создать». В рюкзаке появятся три стрелы.
-4. Перенесите на верстак траву и ткань, чтобы сделать бинт.
+4. Удерживая Shift при размещении, перенесите на верстак по одной единице травы и ткани, чтобы сделать бинт.
 
 Повторный щелчок по выбранному предмету отменяет выбор. Shift при размещении переносит одну штуку. «Очистить» возвращает материалы, «Сначала» сбрасывает демосцену.
 
@@ -61,6 +69,7 @@ GridCraft объединяет рюкзак 6 × 4 и верстак 3 × 3. Р�
 - Вызовите configure на пустом узле. Каталог связывает строковый код предмета с размером size и пределом стопки limit. Рецепт содержит словарь ингредиентов needs, код результата out и количество count. Пример есть в demo/workshop.gd.
 - add добавляет предметы в рюкзак. По сигналу changed обновляйте интерфейс из копии items(). Ключ обозначает стопку, её поля id, count, bench и pos описывают содержимое и положение. После объединения ключи могут измениться.
 - move(key, bench, pos, amount) размещает стопку в свободных клетках. Для верстака передайте true. Координаты левого верхнего угла начинаются с нуля. Без amount переносится вся стопка.
+- stage_recipe(index) подбирает точные количества для пустого верстака. Нумерация рецептов начинается с нуля. Сначала размещаются крупные предметы. Если места или материалов не хватает, состояние не меняется.
 - preview() возвращает первый рецепт с точным совпадением количества каждого ингредиента или пустой словарь. craft() создаёт результат в рюкзаке. clear_bench() возвращает все материалы.
 
 При ошибке операция возвращает false и сохраняет исходное состояние. Сначала заполняются неполные стопки, затем свободные клетки по строкам. Иногда нужно вручную переложить предметы. Поворот и сохранение на диск в эту версию не входят.

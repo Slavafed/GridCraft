@@ -129,3 +129,48 @@ func clear_bench() -> bool:
 			if key < 0:
 				return false
 	return _commit(state, key)
+
+## Stage one recipe on an empty bench. Place larger ingredients first.
+## Uses row-major first fit. On failure the original stacks are unchanged.
+func stage_recipe(index: int) -> bool:
+	if index < 0 or index >= _recipes.size():
+		return false
+	for item in _items.values():
+		if item.bench:
+			return false
+	var state := items()
+	var next := _next
+	var needs: Dictionary = _recipes[index].needs
+	var ids := needs.keys()
+	ids.sort_custom(func(a, b): return _catalog[a]["size"].x * _catalog[a]["size"].y > _catalog[b]["size"].x * _catalog[b]["size"].y)
+	for id in ids:
+		var remaining: int = needs[id]
+		for key in state.keys():
+			var src = state[key]
+			if src.id != id or src.bench:
+				continue
+			var take := mini(remaining, src.count)
+			src.count -= take
+			remaining -= take
+			if src.count == 0:
+				state.erase(key)
+			if remaining == 0:
+				break
+		if remaining > 0:
+			return false
+		remaining = needs[id]
+		for y in bench_size.y:
+			for x in bench_size.x:
+				var count := mini(remaining, _catalog[id].limit)
+				var stack := {"id":id, "count":count, "bench":true, "pos":Vector2i(x,y)}
+				if _fits(state, stack):
+					state[next] = stack
+					next += 1
+					remaining -= count
+					if remaining == 0:
+						break
+			if remaining == 0:
+				break
+		if remaining > 0:
+			return false
+	return _commit(state, next)
