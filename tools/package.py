@@ -13,10 +13,9 @@ addon = ["addons/gridcraft/" + name for name in
          ("board.gd", "board.gd.uid", "plugin.cfg", "plugin.gd", "plugin.gd.uid")]
 extra = ["README.md", "CHANGELOG.md", "project.godot", "demo/workshop.tscn",
          "demo/workshop.gd", "demo/workshop.gd.uid", "tests/run.gd", "tests/run.gd.uid",
-         "docs/.gdignore", "docs/workshop.svg", "tools/.gdignore", "tools/preview.gd",
+         "docs/.gdignore", "docs/workshop.svg", "docs/workshop-en.svg", "tools/.gdignore", "tools/preview.gd",
          "tools/package.py", "docs/release.md", ".gitignore"]
-if (root / "LICENSE").is_file():
-    addon.append("LICENSE")
+addon.append("LICENSE")
 for target, paths in (("Addon", addon), ("Demo", addon + extra)):
     path = output / f"GridCraft-{target}-{version}.zip"
     with ZipFile(path, "w") as archive:

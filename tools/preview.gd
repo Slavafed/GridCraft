@@ -6,15 +6,33 @@ func _initialize():
 func export_layout():
 	var scene = load("res://demo/workshop.tscn").instantiate()
 	root.add_child(scene)
-	scene.stage(0)
-	await process_frame
-	await process_frame
-	var file := FileAccess.open("res://docs/workshop.svg", FileAccess.WRITE)
-	if not file or scene.board.preview().get("out") != "arrow":
-		quit(1)
-		return
+	for lang in ["ru","en"]:
+		scene.restart()
+		if lang == "en":
+			scene.switch_language()
+		for step in range(5):
+			match step:
+				1: scene.stage(0)
+				2: scene.finish(true)
+				3: scene.stage(1)
+				4: scene.finish(true)
+			await process_frame
+			await process_frame
+			var path := "user://gridcraft-%s-%d.svg" % [lang,step]
+			if step == 1:
+				path = "res://docs/workshop.svg" if lang == "ru" else "res://docs/workshop-en.svg"
+			if not write_frame(scene,path):
+				quit(1)
+				return
+	print(OS.get_user_data_dir())
+	quit()
+
+func write_frame(scene, path):
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if not file:
+		return false
 	file.store_line('<svg xmlns="http://www.w3.org/2000/svg" width="960" height="640" viewBox="0 0 960 640" font-family="DejaVu Sans, sans-serif">')
-	for node in scene.get_children():
+	for node in scene.get_children() + scene.cards.get_children():
 		if node is ColorRect:
 			file.store_line('<rect width="960" height="640" fill="#%s"/>' % node.color.to_html(false))
 		if not (node is Label or node is Button):
@@ -37,4 +55,4 @@ func export_layout():
 			y += size * 1.26
 	file.store_line("</svg>")
 	file.close()
-	quit()
+	return true

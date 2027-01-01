@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="640" viewBox="0 0 960 640" font-family="DejaVu Sans, sans-serif">
+<rect width="960" height="640" fill="#101c23"/>
+<text x="44" y="40" font-size="14" text-anchor="start" fill="#f4c578">GRIDCRAFT     /     0.5.0</text>
+<text x="42" y="76" font-size="28" text-anchor="start" fill="#e6eee8">Field workshop</text>
+<text x="44" y="135" font-size="15" text-anchor="start" fill="#8ed8c5">BACKPACK    6 × 4</text>
+<text x="425" y="135" font-size="15" text-anchor="start" fill="#f4c578">2 / 24 slots</text>
+<text x="622" y="135" font-size="15" text-anchor="start" fill="#8ed8c5">WORKBENCH    3 × 3</text>
+<rect x="44" y="151" width="76" height="76" rx="8" fill="#1e303b" stroke="#3b4b54"/>
+<rect x="124" y="151" width="76" height="76" rx="8" fill="#1e303b" stroke="#3b4b54"/>
+<rect x="204" y="151" width="76" height="76" rx="8" fill="#1e303b" stroke="#3b4b54"/>
+<rect x="284" y="151" width="76" height="76" rx="8" fill="#28564f" stroke="#446c66"/>
+<text x="322" y="185" font-size="14" text-anchor="middle" fill="#dfdfdf">Herb</text>
+<text x="322" y="202" font-size="14" text-anchor="middle" fill="#dfdfdf">× 2</text>
+<rect x="364" y="151" width="76" height="76" rx="8" fill="#28564f" stroke="#446c66"/>
+<text x="402" y="185" font-size="14" text-anchor="middle" fill="#dfdfdf">Cloth</text>
+<text x="402" y="202" font-size="14" text-anchor="middle" fill="#dfdfdf">× 2</text>
+<rect x="444" y="151" width="76" height="76" rx="8" fill="#1e303b" stroke="#3b4b54"/>
+<rect x="44" y="231" width="76" height="76" rx="8" fill="#1e303b" stroke="#3b4b54"/>
+<rect x="124" y="231" width="76" height="76" rx="8" fill="#1e303b" stroke="#3b4b54"/>
+<rect x="204" y="231" width="76" height="76" rx="8" fill="#1e303b" stroke="#3b4b54"/>
+<rect x="284" y="231" width="76" height="76" rx="8" fill="#1e303b" stroke="#3b4b54"/>
+<rect x="364" y="231" width="76" height="76" rx="8" fill="#1e303b" stroke="#3b4b54"/>
+<rect x="444" y="231" width="76" height="76" rx="8" fill="#1e303b" stroke="#3b4b54"/>
+<rect x="44" y="311" width="76" height="76" rx="8" fill="#1e303b" stroke="#3b4b54"/>
+<rect x="124" y="311" width="76" height="76" rx="8" fill="#1e303b" stroke="#3b4b54"/>
+<rect x="204" y="311" width="76" height="76" rx="8" fill="#1e303b" stroke="#3b4b54"/>
+<rect x="284" y="311" width="76" height="76" rx="8" fill="#1e303b" stroke="#3b4b54"/>
+<rect x="364" y="311" width="76" height="76" rx="8" fill="#1e303b" stroke="#3b4b54"/>
+<rect x="444" y="311" width="76" height="76" rx="8" fill="#1e303b" stroke="#3b4b54"/>
+<rect x="44" y="391" width="76" height="76" rx="8" fill="#1e303b" stroke="#3b4b54"/>
+<rect x="124" y="391" width="76" height="76" rx="8" fill="#1e303b" stroke="#3b4b54"/>
+<rect x="204" y="391" width="76" height="76" rx="8" fill="#1e303b" stroke="#3b4b54"/>
+<rect x="284" y="391" width="76" height="76" rx="8" fill="#1e303b" stroke="#3b4b54"/>
+<rect x="364" y="391" width="76" height="76" rx="8" fill="#1e303b" stroke="#3b4b54"/>
+<rect x="444" y="391" width="76" height="76" rx="8" fill="#1e303b" stroke="#3b4b54"/>
+<rect x="622" y="151" width="76" height="76" rx="8" fill="#28564f" stroke="#446c66"/>
+<rect x="702" y="151" width="76" height="76" rx="8" fill="#28564f" stroke="#446c66"/>
+<text x="740" y="193" font-size="14" text-anchor="middle" fill="#dfdfdf">Flint</text>
+<rect x="782" y="151" width="76" height="76" rx="8" fill="#28564f" stroke="#446c66"/>
+<text x="820" y="193" font-size="14" text-anchor="middle" fill="#dfdfdf">Feather</text>
+<rect x="622" y="231" width="76" height="76" rx="8" fill="#28564f" stroke="#446c66"/>
+<rect x="702" y="231" width="76" height="76" rx="8" fill="#1e303b" stroke="#3b4b54"/>
+<rect x="782" y="231" width="76" height="76" rx="8" fill="#1e303b" stroke="#3b4b54"/>
+<rect x="622" y="311" width="76" height="76" rx="8" fill="#1e303b" stroke="#3b4b54"/>
+<rect x="702" y="311" width="76" height="76" rx="8" fill="#1e303b" stroke="#3b4b54"/>
+<rect x="782" y="311" width="76" height="76" rx="8" fill="#1e303b" stroke="#3b4b54"/>
+<rect x="846" y="106" width="58" height="34" rx="8" fill="#28564f" stroke="#446c66"/>
+<text x="875" y="127" font-size="14" text-anchor="middle" fill="#dfdfdf">RU</text>
+<text x="622" y="420" font-size="17" text-anchor="start" fill="#f4c578">Arrows  × 3</text>
+<rect x="622" y="438" width="112" height="38" rx="8" fill="#f4c578" stroke="#f5cd8a"/>
+<text x="678" y="461" font-size="14" text-anchor="middle" fill="#101c23">Craft</text>
+<rect x="746" y="438" width="112" height="38" rx="8" fill="#28564f" stroke="#446c66"/>
+<text x="802" y="461" font-size="14" text-anchor="middle" fill="#dfdfdf">Clear</text>
+<rect x="422" y="47" width="114" height="36" rx="8" fill="#28564f" stroke="#446c66"/>
+<text x="479" y="69" font-size="14" text-anchor="middle" fill="#dfdfdf">Rotate</text>
+<rect x="544" y="47" width="116" height="36" rx="8" fill="#28564f" stroke="#446c66"/>
+<text x="602" y="69" font-size="14" text-anchor="middle" fill="#dfdfdf">Save</text>
+<rect x="668" y="47" width="116" height="36" rx="8" fill="#28564f" stroke="#446c66"/>
+<text x="726" y="69" font-size="14" text-anchor="middle" fill="#dfdfdf">Load</text>
+<rect x="792" y="47" width="112" height="36" rx="8" fill="#28564f" stroke="#446c66"/>
+<text x="848" y="69" font-size="14" text-anchor="middle" fill="#dfdfdf">Reset</text>
+<text x="44" y="502" font-size="17" text-anchor="start" fill="#f4c578">Press Craft.</text>
+<rect x="44" y="532" width="418" height="45" rx="8" fill="#28564f" stroke="#446c66"/>
+<text x="253" y="559" font-size="14" text-anchor="middle" fill="#dfdfdf">3 arrows     /     Branch + flint + feather</text>
+<rect x="476" y="532" width="428" height="45" rx="8" fill="#28564f" stroke="#446c66"/>
+<text x="690" y="559" font-size="14" text-anchor="middle" fill="#dfdfdf">1 bandage     /     Herb + cloth</text>
+<text x="44" y="609" font-size="15" text-anchor="start" fill="#8ed8c5">Drag or select an item and a free slot   •   Shift — one unit   •   R — rotate   •   Esc — cancel</text>
+<rect x="622" y="151" width="76" height="156" rx="8" fill="#28564f" stroke="#446c66"/>
+<text x="660" y="233" font-size="14" text-anchor="middle" fill="#dfdfdf">Branch</text>
+</svg>

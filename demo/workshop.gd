@@ -15,6 +15,70 @@ const NAMES = {"branch":"Ветка","flint":"Кремень","feather":"Пер�
 const GOLD = Color("f4c578")
 const PALE = Color("e6eee8")
 const MINT = Color("8ed8c5")
+const ENGLISH = {
+	"Ветка": "Branch",
+	"Кремень": "Flint",
+	"Перо": "Feather",
+	"Трава": "Herb",
+	"Ткань": "Cloth",
+	"Стрелы": "Arrows",
+	"Бинт": "Bandage",
+	"Походная мастерская": "Field workshop",
+	"РЮКЗАК    6 × 4": "BACKPACK    6 × 4",
+	"ВЕРСТАК    3 × 3": "WORKBENCH    3 × 3",
+	"Создать": "Craft",
+	"Очистить": "Clear",
+	"Повернуть": "Rotate",
+	"Сохранить": "Save",
+	"Загрузить": "Load",
+	"Сначала": "Reset",
+	"3 стрелы     /     Ветка + кремень + перо": "3 arrows     /     Branch + flint + feather",
+	"1 бинт     /     Трава + ткань": "1 bandage     /     Herb + cloth",
+	"Перетащите предмет или выберите его и свободную клетку   •   Shift — 1 шт.   •   R — поворот   •   Esc — отмена": "Drag or select an item and a free slot   •   Shift — one unit   •   R — rotate   •   Esc — cancel",
+	"Выберите рецепт внизу или перенесите материалы вручную.": "Choose a recipe below or move materials by hand.",
+	"Освободите верстак кнопкой «Очистить».": "Press Clear to empty the workbench first.",
+	"Нажмите «Создать».": "Press Craft.",
+	"Недостаточно материалов или места.": "Not enough materials or space.",
+	"Выбор отменён.": "Selection cancelled.",
+	"Стопка уже заполнена.": "This stack is full.",
+	"В исходной стопке осталось %d шт.": "Units left in the original stack: %d",
+	"Стопки объединены.": "Stacks merged.",
+	"Выберите свободную клетку или стопку того же предмета.": "Choose a free slot or another stack of the same item.",
+	"Для рецепта важны точные количества. Shift переносит одну штуку.": "Recipes need exact quantities. Hold Shift to transfer one unit.",
+	"Предмет не помещается. Выберите другую клетку.": "This item will not fit. Try another slot.",
+	"Готово! Результат в рюкзаке.": "Crafted! Check your backpack.",
+	"Материалы возвращены.": "Materials returned.",
+	"Освободите место в рюкзаке.": "Make room in your backpack.",
+	"%s  ·  %d × %d  ·  %d шт.": "%s  ·  %d × %d  ·  Qty: %d",
+	"%d / %d яч.": "%d / %d slots",
+	"Нет рецепта": "No recipe",
+	"Игра сохранена.": "Game saved.",
+	"Ошибка записи.": "Could not save.",
+	"Инвентарь восстановлен.": "Inventory restored.",
+	"Сохранение отсутствует или повреждено.": "Save file missing or damaged.",
+	"Сначала выберите предмет.": "Select an item first.",
+	"Предмет повёрнут.": "Item rotated.",
+	"Для поворота нет места.": "No room to rotate.",
+	"Отпустите на свободной клетке. Shift переносит одну штуку.": "Drop on a free slot. Hold Shift to transfer one unit.",
+	"Предмет перемещён.": "Item moved.",
+	"Нет места.": "No space.",
+	"Перенос отменён.": "Move cancelled."
+}
+var english := false
+var cards := Control.new()
+var language_button: Button
+
+func localize(value: String) -> String:
+	return ENGLISH.get(value, value) if english else value
+
+func switch_language():
+	english = not english
+	for node in get_children():
+		if node.has_meta("caption"):
+			node.text = localize(node.get_meta("caption"))
+	language_button.text = "RU" if english else "EN"
+	refresh("Нажмите «Создать»." if not board.preview().is_empty() else "Выберите рецепт внизу или перенесите материалы вручную.")
+
 var board = Board.new()
 var selected := 0
 var cells := []
@@ -25,7 +89,8 @@ var make_button: Button
 
 func label_at(s, x, y, size, color):
 	var l := Label.new()
-	l.text = s
+	l.set_meta("caption",s)
+	l.text = localize(s)
 	l.position = Vector2(x,y)
 	l.add_theme_font_size_override("font_size",size)
 	l.add_theme_color_override("font_color",color)
@@ -42,7 +107,8 @@ func box(tint):
 
 func button_at(s,x,y,w,h,action):
 	var b := Button.new()
-	b.text = s
+	b.set_meta("caption",s)
+	b.text = localize(s)
 	b.position = Vector2(x,y)
 	b.size = Vector2(w,h)
 	b.add_theme_font_size_override("font_size",14)
@@ -60,11 +126,8 @@ func _ready():
 	bg.color = Color("101c23")
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
-	add_child(board)
-	board.configure(CATALOG,RECIPES)
-	for id in ["branch","flint","feather","herb","cloth"]:
-		board.add(id, 2 if id in ["herb","cloth"] else 1)
-	label_at("GRIDCRAFT     /     0.4.0",44,26,14,GOLD)
+	populate()
+	label_at("GRIDCRAFT     /     0.5.0",44,26,14,GOLD)
 	label_at("Походная мастерская",42,47,28,PALE)
 	label_at("РЮКЗАК    6 × 4",44,119,15,MINT)
 	counter = label_at("",425,119,15,GOLD)
@@ -79,17 +142,28 @@ func _ready():
 				b.mouse_entered.connect(highlight.bind(bench,pos))
 				b.mouse_exited.connect(reset_colors)
 				cells.append([b,bench,pos])
+	cards.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(cards)
+	language_button = button_at("EN",846,106,58,34,switch_language)
 	result = label_at("",622,403,17,GOLD)
 	make_button = button_at("Создать",622,438,112,38,finish.bind(true))
 	button_at("Очистить",746,438,112,38,finish.bind(false))
 	button_at("Повернуть",422,47,114,36,turn_item)
 	button_at("Сохранить",544,47,116,36,persist.bind(true))
 	button_at("Загрузить",668,47,116,36,persist.bind(false))
-	button_at("Сначала",792,47,112,36,func(): get_tree().reload_current_scene())
+	button_at("Сначала",792,47,112,36,restart)
 	status = label_at("",44,485,17,GOLD)
 	button_at("3 стрелы     /     Ветка + кремень + перо",44,532,418,45,stage.bind(0))
 	button_at("1 бинт     /     Трава + ткань",476,532,428,45,stage.bind(1))
 	label_at("Перетащите предмет или выберите его и свободную клетку   •   Shift — 1 шт.   •   R — поворот   •   Esc — отмена",44,593,15,MINT)
+	refresh("Выберите рецепт внизу или перенесите материалы вручную.")
+
+func restart():
+	selected = 0
+	remove_child(board)
+	board.queue_free()
+	board = Board.new()
+	populate()
 	refresh("Выберите рецепт внизу или перенесите материалы вручную.")
 
 func stage(index):
@@ -107,6 +181,8 @@ func _unhandled_key_input(event):
 		refresh("Выбор отменён.")
 
 func reset_colors():
+	for card in cards.get_children():
+		card.self_modulate = Color.WHITE
 	for cell in cells:
 		cell[0].self_modulate = Color.WHITE
 
@@ -124,6 +200,9 @@ func highlight(bench, pos, offset := Vector2i.ZERO):
 	for cell in cells:
 		if cell[1] == bench and area.has_point(cell[2]):
 			cell[0].self_modulate = Color(0.7,1.8,1.25) if valid else Color(2.2,0.6,0.6)
+			for card in cards.get_children():
+				if card.get_rect().has_point(cell[0].position):
+					card.self_modulate = cell[0].self_modulate
 	return valid
 
 func at_cell(bench,pos):
@@ -141,7 +220,7 @@ func combine(target):
 		return
 	var left = board.items().get(selected)
 	selected = 0
-	refresh("В исходной стопке осталось %d шт." % left.count if left else "Стопки объединены.")
+	refresh(localize("В исходной стопке осталось %d шт.") % left.count if left else "Стопки объединены.")
 
 func click_cell(bench,pos):
 	var key = at_cell(bench,pos)
@@ -164,7 +243,10 @@ func finish(make):
 
 func refresh(message):
 	reset_colors()
-	status.text = message
+	status.text = localize(message)
+	for card in cards.get_children():
+		cards.remove_child(card)
+		card.queue_free()
 	var used := 0
 	var state = board.items()
 	for cell in cells:
@@ -178,18 +260,31 @@ func refresh(message):
 			if not item.bench:
 				used += 1
 			var dims = board.footprint(item)
-			b.tooltip_text = "%s  ·  %d × %d  ·  %d шт." % [NAMES[item.id],dims.x,dims.y,item.count]
+			b.tooltip_text = localize("%s  ·  %d × %d  ·  %d шт.") % [localize(NAMES[item.id]),dims.x,dims.y,item.count]
 			color = Color("90612e") if selected == key else Color("28564f")
-			b.text = NAMES[item.id] + ("\n× %s" % item.count if item.count > 1 else "") if item.pos == cell[2] else ("─" if item.rotated else "│")
+			if item.pos == cell[2]:
+				var caption = localize(NAMES[item.id]) + ("\n× %s" % item.count if item.count > 1 else "")
+				if dims == Vector2i.ONE:
+					b.text = caption
+				else:
+					var card := Button.new()
+					card.text = caption
+					card.position = b.position
+					card.size = Vector2(dims * 80 - Vector2i(4,4))
+					card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+					card.focus_mode = Control.FOCUS_NONE
+					card.add_theme_font_size_override("font_size",14)
+					card.add_theme_stylebox_override("normal",box(color))
+					cards.add_child(card)
 		b.add_theme_stylebox_override("normal",box(color))
-	counter.text = "%d / %d яч." % [used,board.bag_size.x * board.bag_size.y]
+	counter.text = localize("%d / %d яч.") % [used,board.bag_size.x * board.bag_size.y]
 	var recipe = board.preview()
 	make_button.disabled = recipe.is_empty()
 	make_button.add_theme_stylebox_override("normal",box(Color("f4c578")))
 	make_button.add_theme_stylebox_override("hover",box(Color("ffdc98")))
 	make_button.add_theme_color_override("font_color",Color("101c23"))
 	make_button.add_theme_color_override("font_hover_color",Color("101c23"))
-	result.text = "Нет рецепта" if recipe.is_empty() else "%s  × %s" % [NAMES[recipe.out],recipe.count]
+	result.text = localize("Нет рецепта") if recipe.is_empty() else "%s  × %s" % [localize(NAMES[recipe.out]),recipe.count]
 
 const SAVE_PATH = "user://gridcraft-demo.json"
 
@@ -213,7 +308,7 @@ func start_drag(_point, bench, pos, button):
 	selected = key
 	var item = board.items()[key]
 	var ghost := Label.new()
-	ghost.text = NAMES[item.id]
+	ghost.text = localize(NAMES[item.id])
 	ghost.modulate = GOLD
 	button.set_drag_preview(ghost)
 	refresh("Отпустите на свободной клетке. Shift переносит одну штуку.")
@@ -238,3 +333,9 @@ func _notification(what):
 	if what == NOTIFICATION_DRAG_END and selected:
 		selected = 0
 		refresh("Перенос отменён.")
+
+func populate():
+	add_child(board)
+	board.configure(CATALOG,RECIPES)
+	for id in ["branch","flint","feather","herb","cloth"]:
+		board.add(id, 2 if id in ["herb","cloth"] else 1)

@@ -184,6 +184,32 @@ func run():
 	mouse(dest,false,true)
 	await process_frame
 	check(ui.board.items()[herb].count == 2 and not ui.at_cell(true,Vector2i(0,2)),"mouse merge")
+	ui.restart()
+	var original = ui.board.items()
+	ui.switch_language()
+	check(ui.board.items() == original and ui.make_button.text == "Craft","translation preserves inventory")
+	check(ui.cards.get_child_count() == 1 and ui.cards.get_child(0).text == "Branch","continuous branch")
+	check(ui.cards.get_child(0).size == Vector2(76,156),"vertical extent")
+	ui.stage(0)
+	ui.switch_language()
+	check(ui.result.text == "Стрелы  × 3" and ui.make_button.text == "Создать","live recipe translation")
+	ui.switch_language()
+	ui.finish(true)
+	check(ui.cards.get_child(0).text == "Arrows\n× 3","translated crafted stack")
+	ui.click_cell(false,Vector2i.DOWN)
+	ui.turn_item()
+	check(ui.cards.get_child(0).size == Vector2(156,76),"horizontal extent")
+	ui.restart()
+	await process_frame
+	await process_frame
+	check(ui.english and ui.result.text == "No recipe","reset retains language")
+	for node in ui.get_children() + ui.cards.get_children():
+		if node is Button or node is Label:
+			check(bounds.encloses(node.get_rect()),"English bounds "+node.text)
+			for ch in node.text + node.tooltip_text:
+				if ch.unicode_at(0) >= 1024 and ch.unicode_at(0) <= 1279:
+					check(false,"untranslated " + node.text)
+					break
 	print("%s checks / %s failures" % [checks,failures])
 	quit(1 if failures else 0)
 

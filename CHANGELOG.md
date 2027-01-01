@@ -1,5 +1,11 @@
 # GridCraft changelog
 
+## 0.5.0 preview
+
+- Switch between Russian and English without resetting the workshop.
+- Show a single card for a branch or arrows in either orientation. Drag from any occupied cell.
+- Include the MIT license in both archives and add layout previews in both languages.
+
 ## 0.4.0 preview
 
 - Merge matching stacks by clicking or dragging between the bag and workbench. Hold Shift for one unit.

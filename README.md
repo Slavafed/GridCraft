@@ -1,20 +1,21 @@
 # GridCraft
 
-**Godot 4 · GDScript · 0.4.0 preview**
+**Godot 4 · GDScript · 0.5.0 preview · [MIT](LICENSE)**
 [Русская версия](#русская-версия)
 
-GridCraft pairs a 6 × 4 backpack with a 3 × 3 crafting grid. Both grids are configurable. Items can span multiple cells, and recipes match ingredient quantities in any arrangement. If the result won't fit, the ingredients stay on the bench. Tested with Godot 4.8 in headless mode. No external dependencies. The Russian sample UI lives outside the addon.
+GridCraft pairs a 6 × 4 backpack with a 3 × 3 crafting grid. Both grids are configurable. Items can span multiple cells, and recipes match ingredient quantities in any arrangement. If the result won't fit, the ingredients stay on the bench. Tested with Godot 4.8 in headless mode. No external dependencies. The bilingual sample UI lives outside the addon.
 
-![Workshop layout with the arrow recipe ready](docs/workshop.svg)
+![Workshop layout with the arrow recipe ready](docs/workshop-en.svg)
 
 [Build the addon and demo archives](docs/release.md)
 
 ## Try it
-Clone this repository or extract its ZIP, import `project.godot` and press F5. For a quick start, click either recipe at the bottom, then Создать. The recipe buttons require an empty bench. Press Esc to cancel a selection. Green and red highlights show the placement footprint.
+Press **EN** above the bench to switch from Russian to English. Switching keeps the current layout, selection and recipe.
+Clone this repository or extract its ZIP, import `project.godot` and press F5. For a quick start, click either recipe at the bottom, then Craft. The recipe buttons require an empty bench. Press Esc to cancel a selection. Green and red highlights show the placement footprint.
 
-For manual crafting, click a stack and then a free cell. Hold Shift on the second click to transfer one unit. Click the same item to cancel. A vertical line marks the second cell of a tall item. Move branch, flint and feather to the right grid, then press Создать to make three arrows. Hold Shift to move one herb and one cloth for a bandage. Очистить returns the materials. Сначала resets the demo.
+For manual crafting, click a stack and then a free cell. Hold Shift on the second click to transfer one unit. Click the same item to cancel. A single card spans every cell occupied by a long item. Move branch, flint and feather to the right grid, then press Craft to make three arrows. Hold Shift to move one herb and one cloth for a bandage. Clear returns the materials. Reset resets the demo.
 
-Drag from any occupied cell and release over the destination. Hold Shift on release to move one unit. Select a stack and press R or Повернуть to rotate around its top-left cell. Try moving the branch to the empty bench before rotating it. Сохранить and Загрузить manually write and restore one slot at `user://gridcraft-demo.json`. Reset leaves the save intact.
+Drag from any occupied cell and release over the destination. Hold Shift on release to move one unit. Select a stack and press R or Rotate to rotate around its top-left cell. Try moving the branch to the empty bench before rotating it. Save and Load manually write and restore one slot at `user://gridcraft-demo.json`. Reset leaves the save intact.
 
 To merge stacks, drag one onto another of the same kind or click the source and then the destination. Excess units stay in the source. Hold Shift to transfer one. Try splitting cloth onto the bench and dragging it back onto the remaining cloth.
 
@@ -55,6 +56,10 @@ Run `godot --headless -s tests/run.gd` from the project root. Exit 0 means succe
 ---
 
 ## Русская версия
+
+![Мастерская с рецептом стрел](docs/workshop.svg)
+
+Кнопка **EN** над верстаком включает английский язык. Нажмите **RU**, чтобы вернуться к русскому. Ветка и стрелы занимают цельную карточку. Для переноса захватите любую её клетку.
 
 GridCraft объединяет рюкзак 6 × 4 и верстак 3 × 3. Размеры обеих сеток можно менять. Предметы занимают одну или несколько клеток. Если результат не помещается в рюкзак, ингредиенты остаются на верстаке.
 
